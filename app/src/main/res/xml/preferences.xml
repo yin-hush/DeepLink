@@ -65,6 +65,13 @@
             android:icon="@android:drawable/ic_menu_revert"
             app:iconSpaceReserved="true" />
 
+        <Preference
+            android:key="pref_import_presets"
+            android:title="创建预设链接"
+            android:summary="从 GitHub 读取 App 预设，勾选后批量导入"
+            android:icon="@android:drawable/ic_menu_add"
+            app:iconSpaceReserved="true" />
+
     </PreferenceCategory>
 
     <!-- 界面与主题设置组 -->

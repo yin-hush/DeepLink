@@ -1,0 +1,69 @@
+{
+  "name": "视频",
+  "apps": [
+    {
+      "name": "哔哩哔哩",
+      "packageName": "tv.danmaku.bili",
+      "urlPattern": "bilibili://search/%s",
+      "urlPattern2": "https://search.bilibili.com/all?keyword=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "抖音",
+      "packageName": "com.ss.android.ugc.aweme",
+      "urlPattern": "snssdk1128://search/trending?keyword=%s",
+      "urlPattern2": "https://www.douyin.com/search/%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "快手",
+      "packageName": "com.kuaishou.nebula",
+      "urlPattern": "kwai://search?keyword=%s",
+      "urlPattern2": "https://www.kuaishou.com/search/video?searchKey=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "腾讯视频",
+      "packageName": "com.tencent.qqlive",
+      "urlPattern": "tenvideo://search?keyword=%s",
+      "urlPattern2": "https://v.qq.com/x/search/?q=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "爱奇艺",
+      "packageName": "com.qiyi.video",
+      "urlPattern": "qiyi://search?key=%s",
+      "urlPattern2": "https://so.iqiyi.com/so/q_%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "优酷",
+      "packageName": "com.youku.phone",
+      "urlPattern": "youku://search?keyword=%s",
+      "urlPattern2": "https://so.youku.com/search_video/q_%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "芒果TV",
+      "packageName": "com.hunantv.imgo.activity",
+      "urlPattern": "mgtv://search?keyword=%s",
+      "urlPattern2": "https://so.mgtv.com/so?q=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "西瓜视频",
+      "packageName": "com.ss.android.article.video",
+      "urlPattern": "snssdk32://search?keyword=%s",
+      "urlPattern2": "https://www.ixigua.com/search/%s/",
+      "useWebFallback": false,
+      "useTextIcon": false
+    }
+  ]
+}

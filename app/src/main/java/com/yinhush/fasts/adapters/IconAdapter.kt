@@ -83,8 +83,16 @@ class IconAdapter(
                 true
             }
 
-            // 单点模式不展示勾选态，所有 App 均可直接点击
-            updateIconVisualState(imageViewIcon, isSingleMode || searchUrl.isEnabled)
+            // 单点模式不展示任何勾选框/选中态，整个图标区域都是跳转热区
+            if (isSingleMode) {
+                imageViewIcon.isSelected = false
+                imageViewIcon.alpha = 1.0f
+                imageViewIcon.scaleX = 1.0f
+                imageViewIcon.scaleY = 1.0f
+                imageViewIcon.background = null
+            } else {
+                updateIconVisualState(imageViewIcon, searchUrl.isEnabled)
+            }
         }
 
         fun updateIconVisualState(imageView: ImageView, isSelected: Boolean) {

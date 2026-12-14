@@ -46,6 +46,7 @@ class SearchUrlRepository(private val searchUrlDao: SearchUrlDao) {
     }
 
     suspend fun deleteGroup(group: UrlGroup) {
+        searchUrlDao.deleteUrlsByGroupId(group.id)
         searchUrlDao.deleteGroup(group)
     }
 
@@ -102,11 +103,11 @@ class SearchUrlRepository(private val searchUrlDao: SearchUrlDao) {
             val appGroupId = searchUrlDao.insertGroup(appGroup)
 
             // 添加APP链接
-            val zhihuUrl = SearchUrl(name = "知乎", urlPattern = "zhihu://search?q=%s", urlPattern2 = "https://www.zhihu.com/search?q=%s", groupId = appGroupId, orderIndex = 0, isEnabled = true, useTextIcon = false, userAgent = "mobile")
-            val bilibiliUrl = SearchUrl(name = "哔哩哔哩", urlPattern = "bilibili://search/%s", urlPattern2 = "https://search.bilibili.com/all?keyword=%s", groupId = appGroupId, orderIndex = 1, isEnabled = true, useTextIcon = false, userAgent = "mobile")
-            val xiaohongshuUrl = SearchUrl(name = "小红书", urlPattern = "xhsdiscover://search/result?keyword=%s", urlPattern2 = "https://www.xiaohongshu.com/search_result?keyword=%s", groupId = appGroupId, orderIndex = 2, isEnabled = true, useTextIcon = false, userAgent = "mobile")
-            val douyinUrl = SearchUrl(name = "抖音", urlPattern = "snssdk1128://search/trending?keyword=%s", urlPattern2 = "https://www.douyin.com/search/%s", groupId = appGroupId, orderIndex = 3, isEnabled = true, useTextIcon = false, userAgent = "mobile")
-            val weiboUrl = SearchUrl(name = "微博", urlPattern = "sinaweibo://searchall?q=%s", urlPattern2 = "https://s.weibo.com/weibo?q=%s", groupId = appGroupId, orderIndex = 4, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val zhihuUrl = SearchUrl(name = "知乎", urlPattern = "zhihu://search?q=%s", urlPattern2 = "https://www.zhihu.com/search?q=%s", packageName = "com.zhihu.android", groupId = appGroupId, orderIndex = 0, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val bilibiliUrl = SearchUrl(name = "哔哩哔哩", urlPattern = "bilibili://search/%s", urlPattern2 = "https://search.bilibili.com/all?keyword=%s", packageName = "tv.danmaku.bili", groupId = appGroupId, orderIndex = 1, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val xiaohongshuUrl = SearchUrl(name = "小红书", urlPattern = "xhsdiscover://search/result?keyword=%s", urlPattern2 = "https://www.xiaohongshu.com/search_result?keyword=%s", packageName = "com.xingin.xhs", groupId = appGroupId, orderIndex = 2, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val douyinUrl = SearchUrl(name = "抖音", urlPattern = "snssdk1128://search/trending?keyword=%s", urlPattern2 = "https://www.douyin.com/search/%s", packageName = "com.ss.android.ugc.aweme", groupId = appGroupId, orderIndex = 3, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val weiboUrl = SearchUrl(name = "微博", urlPattern = "sinaweibo://searchall?q=%s", urlPattern2 = "https://s.weibo.com/weibo?q=%s", packageName = "com.sina.weibo", groupId = appGroupId, orderIndex = 4, isEnabled = true, useTextIcon = false, userAgent = "mobile")
             val youtubeUrl = SearchUrl(name = "Youtube", urlPattern = "https://www.youtube.com/results?search_query=%s", urlPattern2 = "https://www.youtube.com/results?search_query=%s", groupId = appGroupId, orderIndex = 5, isEnabled = true, useTextIcon = false, userAgent = "mobile")
 
             searchUrlDao.insert(zhihuUrl)
@@ -121,10 +122,10 @@ class SearchUrlRepository(private val searchUrlDao: SearchUrlDao) {
             val shoppingGroup = UrlGroup(name = "购物", orderIndex = 2, color = "#FF0000")
             val shoppingGroupId = searchUrlDao.insertGroup(shoppingGroup)
 
-            val pddUrl = SearchUrl(name = "拼多多", urlPattern = "pinduoduo://com.xunmeng.pinduoduo/search_result.html?search_key=%s", groupId = shoppingGroupId, orderIndex = 0, isEnabled = true, useTextIcon = false, userAgent = "mobile")
-            val jdUrl = SearchUrl(name = "京东", urlPattern = "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"search\",\"keyWord\":\"%s\"}", groupId = shoppingGroupId, orderIndex = 1, isEnabled = true, useTextIcon = false, userAgent = "mobile")
-            val taobaoUrl = SearchUrl(name = "淘宝", urlPattern = "taobao://list.tmall.com/search_product.html?q=%s", groupId = shoppingGroupId, orderIndex = 2, isEnabled = true, useTextIcon = false, userAgent = "mobile")
-            val xianyuUrl = SearchUrl(name = "闲鱼", urlPattern = "fleamarket://searchitems?keyword=%s&searchType=0", groupId = shoppingGroupId, orderIndex = 3, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val pddUrl = SearchUrl(name = "拼多多", urlPattern = "pinduoduo://com.xunmeng.pinduoduo/search_result.html?search_key=%s", packageName = "com.xunmeng.pinduoduo", groupId = shoppingGroupId, orderIndex = 0, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val jdUrl = SearchUrl(name = "京东", urlPattern = "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"search\",\"keyWord\":\"%s\"}", packageName = "com.jingdong.app.mall", groupId = shoppingGroupId, orderIndex = 1, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val taobaoUrl = SearchUrl(name = "淘宝", urlPattern = "taobao://list.tmall.com/search_product.html?q=%s", packageName = "com.taobao.taobao", groupId = shoppingGroupId, orderIndex = 2, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val xianyuUrl = SearchUrl(name = "闲鱼", urlPattern = "fleamarket://searchitems?keyword=%s&searchType=0", packageName = "com.taobao.fleamarket", groupId = shoppingGroupId, orderIndex = 3, isEnabled = true, useTextIcon = false, userAgent = "mobile")
 
             searchUrlDao.insert(pddUrl)
             searchUrlDao.insert(jdUrl)
@@ -147,9 +148,9 @@ class SearchUrlRepository(private val searchUrlDao: SearchUrlDao) {
             val foodGroup = UrlGroup(name = "外卖", orderIndex = 4, color = "#00ff22ff")
             val foodGroupId = searchUrlDao.insertGroup(foodGroup)
 
-            val meituanUrl = SearchUrl(name = "美团", urlPattern = "imeituan://www.meituan.com/search?q=%s", groupId = foodGroupId, orderIndex = 0, isEnabled = true, useTextIcon = false, userAgent = "mobile")
-            val elemeUrl = SearchUrl(name = "饿了么", urlPattern = "eleme://search?keyword=%s", groupId = foodGroupId, orderIndex = 1, isEnabled = true, useTextIcon = false, userAgent = "mobile")
-            val jdTakeoutUrl = SearchUrl(name = "京东", urlPattern = "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"search\",\"keyWord\":\"%s\"}", groupId = foodGroupId, orderIndex = 2, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val meituanUrl = SearchUrl(name = "美团", urlPattern = "imeituan://www.meituan.com/search?q=%s", packageName = "com.sankuai.meituan", groupId = foodGroupId, orderIndex = 0, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val elemeUrl = SearchUrl(name = "饿了么", urlPattern = "eleme://search?keyword=%s", packageName = "me.ele", groupId = foodGroupId, orderIndex = 1, isEnabled = true, useTextIcon = false, userAgent = "mobile")
+            val jdTakeoutUrl = SearchUrl(name = "京东", urlPattern = "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"search\",\"keyWord\":\"%s\"}", packageName = "com.jingdong.app.mall", groupId = foodGroupId, orderIndex = 2, isEnabled = true, useTextIcon = false, userAgent = "mobile")
 
             searchUrlDao.insert(meituanUrl)
             searchUrlDao.insert(elemeUrl)

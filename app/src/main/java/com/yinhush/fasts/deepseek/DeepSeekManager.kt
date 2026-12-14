@@ -604,6 +604,18 @@ class DeepSeekManager(
      * 获取是否启用 DeepSeek
      */
     fun isEnabled(): Boolean = isEnabled
+
+    /**
+     * 从偏好设置同步启用状态，返回主界面时立即生效
+     */
+    fun syncEnabledFromPrefs() {
+        val enabled = prefs.getBoolean(KEY_ENABLED, true)
+        if (enabled != isEnabled) {
+            setEnabled(enabled)
+        } else {
+            container.visibility = if (enabled) View.VISIBLE else View.GONE
+        }
+    }
     
     /**
      * 设置是否启用 DeepSeek

@@ -37,7 +37,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import org.json.JSONArray
 import com.yinhush.fasts.BuildConfig
+import com.yinhush.fasts.data.PresetGroup
+import com.yinhush.fasts.data.SearchUrl
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -80,6 +83,11 @@ class SettingsActivity : AppCompatActivity() {
 
         private val searchViewModel: SearchViewModel by viewModels {
             SearchViewModelFactory((requireActivity().application as SearchApplication).repository)
+        }
+
+        companion object {
+            private const val PRESETS_BASE_URL =
+                "https://raw.githubusercontent.com/yin-hush/DeepLink/main/presets/"
         }
 
         private val createBackupFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
@@ -148,6 +156,19 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>("pref_restore")?.setOnPreferenceClickListener {
                 openRestoreFile.launch(arrayOf("application/json"))
                 true
+            }
+
+            // GitHub 预设链接导入
+            findPreference<Preference>("pref_import_presets")?.setOnPreferenceClickListener {
+                loadPresetFromGithub()
+                true
+            }
+            searchViewModel.presetImportResult.observe(this) { count ->
+                if (count > 0) {
+                    Toast.makeText(requireContext(), "已导入 $count 个预设链接", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(requireContext(), "没有新增链接（可能已存在）", Toast.LENGTH_SHORT).show()
+                }
             }
 
             // 顶栏颜色修改: ListPreference
@@ -469,6 +490,99 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        /**
+         * 从 GitHub 读取 presets/ 下的分类预设文件，并让用户勾选导入
+         */
+        private fun loadPresetFromGithub() {
+            Toast.makeText(requireContext(), "正在读取 GitHub 预设…", Toast.LENGTH_SHORT).show()
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val index = JSONObject(URL(PRESETS_BASE_URL + "index.json").readText())
+                    val categories: JSONArray = index.getJSONArray("categories")
+                    val groups = mutableListOf<PresetGroup>()
+                    val labels = mutableListOf<String>()
+                    val groupIndexes = mutableListOf<Int>()
+                    val allUrls = mutableListOf<SearchUrl>()
+
+                    for (i in 0 until categories.length()) {
+                        val category = categories.getJSONObject(i)
+                        val categoryName = category.getString("name")
+                        val fileName = category.getString("file")
+                        val color = category.optString("color", "")
+
+                        val fileJson = JSONObject(URL(PRESETS_BASE_URL + fileName).readText())
+                        val apps = fileJson.getJSONArray("apps")
+                        val groupUrls = mutableListOf<SearchUrl>()
+
+                        for (j in 0 until apps.length()) {
+                            val app = apps.getJSONObject(j)
+                            val appName = app.getString("name")
+                            val url = SearchUrl(
+                                name = appName,
+                                urlPattern = app.optString("urlPattern", ""),
+                                urlPattern2 = app.optString("urlPattern2", ""),
+                                isUrl2Selected = app.optBoolean("useWebFallback", false),
+                                packageName = app.optString("packageName", ""),
+                                groupId = -1,
+                                orderIndex = j,
+                                isEnabled = true,
+                                useTextIcon = app.optBoolean("useTextIcon", false),
+                                userAgent = "mobile"
+                            )
+                            groupUrls.add(url)
+                            allUrls.add(url)
+                            labels.add("$categoryName · $appName")
+                            groupIndexes.add(i)
+                        }
+                        groups.add(PresetGroup(categoryName, color.ifBlank { null }, groupUrls))
+                    }
+
+                    withContext(Dispatchers.Main) {
+                        showPresetImportDialog(groups, labels, groupIndexes, allUrls)
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(requireContext(), "读取预设失败: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+
+        private fun showPresetImportDialog(
+            groups: List<PresetGroup>,
+            labels: List<String>,
+            groupIndexes: List<Int>,
+            allUrls: List<SearchUrl>
+        ) {
+            val checked = BooleanArray(labels.size)
+            AlertDialog.Builder(requireContext())
+                .setTitle("创建预设链接")
+                .setMessage("从 GitHub 预设中选择要添加的 App（可多选）")
+                .setMultiChoiceItems(labels.toTypedArray(), checked) { _, which, isChecked ->
+                    checked[which] = isChecked
+                }
+                .setPositiveButton("导入") { _, _ ->
+                    val selectedByGroup = mutableMapOf<Int, MutableList<SearchUrl>>()
+                    for (i in labels.indices) {
+                        if (checked[i]) {
+                            selectedByGroup.getOrPut(groupIndexes[i]) { mutableListOf() }.add(allUrls[i])
+                        }
+                    }
+                    if (selectedByGroup.isEmpty()) {
+                        Toast.makeText(requireContext(), "请先勾选至少一个 App", Toast.LENGTH_SHORT).show()
+                        return@setPositiveButton
+                    }
+                    val presets = selectedByGroup.mapNotNull { (index, urls) ->
+                        groups.getOrNull(index)?.copy(urls = urls)
+                    }
+                    val total = presets.sumOf { it.urls.size }
+                    searchViewModel.importPresetGroups(presets)
+                    Toast.makeText(requireContext(), "正在导入 $total 个预设…", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("取消", null)
+                .show()
+        }
+
         private fun checkLatestVersion() {
             // 使用协程避免阻塞
             CoroutineScope(Dispatchers.IO).launch {
@@ -549,8 +663,8 @@ class SettingsActivity : AppCompatActivity() {
                 setOnPreferenceChangeListener { _, newValue ->
                     val enabled = newValue as Boolean
                     deepSeekPrefs.edit { putBoolean("deepseek_enabled", enabled) }
-                    Toast.makeText(requireContext(), 
-                        if (enabled) "DeepSeek 已启用，返回主界面后生效" else "DeepSeek 已禁用", 
+                    Toast.makeText(requireContext(),
+                        if (enabled) "DeepSeek 已启用，返回主界面即生效" else "DeepSeek 已禁用",
                         Toast.LENGTH_SHORT).show()
                     true
                 }

@@ -1,0 +1,45 @@
+{
+  "name": "外卖美食",
+  "apps": [
+    {
+      "name": "美团",
+      "packageName": "com.sankuai.meituan",
+      "urlPattern": "imeituan://www.meituan.com/search?q=%s",
+      "urlPattern2": "https://i.meituan.com/search?q=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "饿了么",
+      "packageName": "me.ele",
+      "urlPattern": "eleme://search?keyword=%s",
+      "urlPattern2": "https://h5.ele.me/search/?keyword=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "大众点评",
+      "packageName": "com.dianping.v1",
+      "urlPattern": "dianping://search?keyword=%s",
+      "urlPattern2": "https://m.dianping.com/search/keyword/%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "肯德基",
+      "packageName": "com.yumc.kfc",
+      "urlPattern": "kfc://search?keyword=%s",
+      "urlPattern2": "https://www.kfc.com.cn/search?q=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "瑞幸咖啡",
+      "packageName": "com.lkcoffee.app",
+      "urlPattern": "luckincoffee://search?keyword=%s",
+      "urlPattern2": "https://www.luckincoffee.com/search?q=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    }
+  ]
+}

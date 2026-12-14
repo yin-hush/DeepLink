@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "name": "购物",
+      "file": "shopping.json",
+      "color": "#FF0000"
+    },
+    {
+      "name": "视频",
+      "file": "video.json",
+      "color": "#E91E63"
+    },
+    {
+      "name": "音乐",
+      "file": "music.json",
+      "color": "#673AB7"
+    },
+    {
+      "name": "社交媒体",
+      "file": "social.json",
+      "color": "#2196F3"
+    },
+    {
+      "name": "外卖美食",
+      "file": "food.json",
+      "color": "#4CAF50"
+    },
+    {
+      "name": "生活工具",
+      "file": "tools.json",
+      "color": "#FF9800"
+    }
+  ]
+}

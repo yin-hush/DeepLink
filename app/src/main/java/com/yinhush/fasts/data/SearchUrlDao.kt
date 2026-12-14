@@ -30,6 +30,9 @@ interface SearchUrlDao {
     
     @Query("DELETE FROM search_urls")
     suspend fun deleteAllUrls()
+
+    @Query("DELETE FROM search_urls WHERE groupId = :groupId")
+    suspend fun deleteUrlsByGroupId(groupId: Long)
     
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertUrlWithId(url: SearchUrl)

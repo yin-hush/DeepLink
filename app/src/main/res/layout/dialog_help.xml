@@ -29,7 +29,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="• 单点搜索（默认）：输入内容后，单击下方任意 App 图标，直接跳转该 App 搜索。"
+            android:text="• 单点搜索（默认）：输入内容后单击 App 图标直接跳转该 App 搜索；不输入内容时单击图标会打开该 App 首页。"
             android:layout_marginTop="4dp"/>
 
         <TextView

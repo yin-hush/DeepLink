@@ -11,8 +11,32 @@ import com.yinhush.fasts.data.SearchUrl
 import com.yinhush.fasts.utils.AppPreferences
 
 object UrlLauncher {
-    
+
     private const val TAG = "UrlLauncher"
+
+    /**
+     * 无搜索词时直接打开目标 App 主活动（首页）
+     */
+    fun launchAppHome(context: Context, searchUrl: SearchUrl) {
+        if (searchUrl.packageName.isNotBlank()) {
+            val launchIntent = context.packageManager.getLaunchIntentForPackage(searchUrl.packageName)
+            if (launchIntent != null) {
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(launchIntent)
+                return
+            }
+            showError(context, "无法启动应用: ${searchUrl.name} (${searchUrl.packageName})")
+            return
+        }
+
+        // 未配置包名时，退化为去掉 %s 的链接（网页会打开首页）
+        val pattern = if (searchUrl.isUrl2Selected) searchUrl.urlPattern2 else searchUrl.urlPattern
+        if (pattern.isNotBlank()) {
+            launchSearchUrls(context, "", listOf(searchUrl))
+        } else {
+            showError(context, "未配置包名或链接: ${searchUrl.name}")
+        }
+    }
 
     fun launchSearchUrls(context: Context, searchQuery: String, selectedUrls: List<SearchUrl>) {
         if (selectedUrls.isEmpty()) {

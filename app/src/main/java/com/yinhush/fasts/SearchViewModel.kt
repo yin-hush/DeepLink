@@ -2,6 +2,7 @@ package com.yinhush.fasts
 
 import android.util.Log
 import androidx.lifecycle.*
+import com.yinhush.fasts.data.PresetGroup
 import com.yinhush.fasts.data.SearchUrl
 import com.yinhush.fasts.data.SearchUrlRepository
 import com.yinhush.fasts.data.UrlGroup
@@ -183,12 +184,18 @@ class SearchViewModel(private val repository: SearchUrlRepository) : ViewModel()
         }
     }
 
-    fun deleteGroup(group: UrlGroup) = viewModelScope.launch {
-        try {
-            repository.deleteGroup(group)
-            Log.d(TAG, "Deleted group: ${group.name}")
-        } catch (e: Exception) {
-            Log.e(TAG, "Error deleting group: ${group.name}", e)
+    fun deleteGroup(group: UrlGroup) {
+        // 立即从界面状态移除分组及其链接，无需重启
+        _allGroups.update { current -> current.filterNot { it.id == group.id } }
+        _allUrls.update { current -> current.filterNot { it.groupId == group.id } }
+
+        viewModelScope.launch {
+            try {
+                repository.deleteGroup(group)
+                Log.d(TAG, "Deleted group: ${group.name}")
+            } catch (e: Exception) {
+                Log.e(TAG, "Error deleting group: ${group.name}", e)
+            }
         }
     }
 
@@ -253,8 +260,7 @@ class SearchViewModel(private val repository: SearchUrlRepository) : ViewModel()
         }
     }
 
-    fun moveUrlToGroup(url: SearchUrl, newGroupId: Long, newOrderInGroup: Int) = viewModelScope.launch {
-
+    fun moveUrlToGroup(url: SearchUrl, newGroupId: Long, newOrderInGroup: Int) {
         val currentAllUrls = allUrls.value
 
         val oldGroupUrls = currentAllUrls
@@ -278,29 +284,90 @@ class SearchViewModel(private val repository: SearchUrlRepository) : ViewModel()
         val urlsToUpdate = mutableListOf<SearchUrl>()
         urlsToUpdate.addAll(oldGroupUrls)
         urlsToUpdate.addAll(newGroupFinalUrls)
+        val finalUpdates = urlsToUpdate.distinctBy { it.id }
 
-        repository.updateAllUrls(urlsToUpdate.distinctBy { it.id })
+        val updatedIds = finalUpdates.map { it.id }.toSet()
+        _allUrls.update { current -> current.filterNot { it.id in updatedIds } + finalUpdates }
+
+        viewModelScope.launch {
+            repository.updateAllUrls(finalUpdates)
+        }
     }
 
     fun getUrlsByGroupId(groupId: Long): List<SearchUrl> {
         return allUrls.value.filter { it.groupId == groupId }.sortedBy { it.orderIndex }
     }
 
-    fun updateUrls(urls: List<SearchUrl>) = viewModelScope.launch {
-        repository.updateAllUrls(urls)
+    fun updateUrls(urls: List<SearchUrl>) {
+        val updatedIds = urls.map { it.id }.toSet()
+        _allUrls.update { current -> current.filterNot { it.id in updatedIds } + urls }
+        viewModelScope.launch {
+            repository.updateAllUrls(urls)
+        }
     }
 
-    fun restoreFromBackup(groups: List<UrlGroup>, urls: List<SearchUrl>) = viewModelScope.launch {
-        repository.deleteAllGroups()
-        repository.deleteAllUrls()
+    fun restoreFromBackup(groups: List<UrlGroup>, urls: List<SearchUrl>) {
+        // 备份恢复后立即刷新界面，不再依赖重启
+        _allGroups.value = groups.sortedBy { it.orderIndex }
+        _allUrls.value = urls.sortedBy { it.orderIndex }
 
-        groups.forEach { group ->
-            repository.insertGroupWithId(group)
-        }
+        viewModelScope.launch {
+            repository.deleteAllGroups()
+            repository.deleteAllUrls()
 
-        urls.forEach { url ->
-            repository.insertUrlWithId(url)
+            groups.forEach { group ->
+                repository.insertGroupWithId(group)
+            }
+
+            urls.forEach { url ->
+                repository.insertUrlWithId(url)
+            }
         }
+    }
+
+    /**
+     * 导入 GitHub 预设链接：同名分组复用，同名链接跳过，立即刷新界面
+     */
+    fun importPresetGroups(presets: List<PresetGroup>) = viewModelScope.launch {
+        var addedCount = 0
+        for (preset in presets) {
+            if (preset.urls.isEmpty()) continue
+
+            var group = _allGroups.value.find { it.name == preset.name }
+            if (group == null) {
+                val newGroup = UrlGroup(
+                    name = preset.name,
+                    orderIndex = (_allGroups.value.maxOfOrNull { it.orderIndex } ?: -1) + 1,
+                    color = preset.color
+                )
+                val newId = repository.insertGroup(newGroup)
+                group = newGroup.copy(id = newId)
+                _allGroups.update { it + group!! }
+            }
+
+            val existingUrls = _allUrls.value.filter { it.groupId == group!!.id }
+            val newUrls = mutableListOf<SearchUrl>()
+            for (presetUrl in preset.urls) {
+                val duplicated = (existingUrls + newUrls).any {
+                    it.name == presetUrl.name && it.urlPattern == presetUrl.urlPattern
+                }
+                if (duplicated) continue
+
+                val prepared = presetUrl.copy(
+                    groupId = group!!.id,
+                    orderIndex = (existingUrls + newUrls).maxOfOrNull { it.orderIndex }?.plus(1) ?: 0,
+                    isEnabled = true
+                )
+                val newId = repository.insert(prepared)
+                newUrls.add(prepared.copy(id = newId))
+            }
+
+            if (newUrls.isNotEmpty()) {
+                _allUrls.update { it + newUrls }
+                addedCount += newUrls.size
+            }
+        }
+        _presetImportResult.postValue(addedCount)
     }
 
     fun updateGroup(group: UrlGroup) {
@@ -366,6 +433,9 @@ class SearchViewModel(private val repository: SearchUrlRepository) : ViewModel()
 
     private val _groupCheckEvents = MutableLiveData<Pair<UrlGroup, Boolean>>()
     val groupCheckEvents: LiveData<Pair<UrlGroup, Boolean>> = _groupCheckEvents
+
+    private val _presetImportResult = MutableLiveData<Int>()
+    val presetImportResult: LiveData<Int> = _presetImportResult
 }
 
 class SearchViewModelFactory(private val repository: SearchUrlRepository) : ViewModelProvider.Factory {

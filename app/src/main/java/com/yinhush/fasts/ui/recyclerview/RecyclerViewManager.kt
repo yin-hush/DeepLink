@@ -58,7 +58,8 @@ class RecyclerViewManager(
             onIconDirectClick = { item ->
                 val query = getCurrentSearchQuery()
                 if (query.isBlank()) {
-                    Toast.makeText(context, R.string.tip_input_first, Toast.LENGTH_SHORT).show()
+                    // 空内容点击：直接打开该 App 首页
+                    UrlLauncher.launchAppHome(context, item)
                 } else {
                     UrlLauncher.launchSearchUrls(context, query, listOf(item))
                 }

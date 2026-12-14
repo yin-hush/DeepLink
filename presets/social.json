@@ -1,0 +1,45 @@
+{
+  "name": "社交媒体",
+  "apps": [
+    {
+      "name": "知乎",
+      "packageName": "com.zhihu.android",
+      "urlPattern": "zhihu://search?q=%s",
+      "urlPattern2": "https://www.zhihu.com/search?q=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "小红书",
+      "packageName": "com.xingin.xhs",
+      "urlPattern": "xhsdiscover://search/result?keyword=%s",
+      "urlPattern2": "https://www.xiaohongshu.com/search_result?keyword=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "微博",
+      "packageName": "com.sina.weibo",
+      "urlPattern": "sinaweibo://searchall?q=%s",
+      "urlPattern2": "https://s.weibo.com/weibo?q=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "豆瓣",
+      "packageName": "com.douban.frodo",
+      "urlPattern": "douban://search?q=%s",
+      "urlPattern2": "https://www.douban.com/search?q=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    },
+    {
+      "name": "即刻",
+      "packageName": "com.ruguoapp.jike",
+      "urlPattern": "jike://search?query=%s",
+      "urlPattern2": "https://web.okjike.com/search?q=%s",
+      "useWebFallback": false,
+      "useTextIcon": false
+    }
+  ]
+}

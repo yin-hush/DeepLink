@@ -127,8 +127,9 @@ class MainActivity : AppCompatActivity() {
         searchFunctionManager.refreshSearchHistorySuggestions()
         searchFunctionManager.refreshPinnedSearches()
 
-        // 恢复 DeepSeek WebView
+        // DeepSeek 开关返回主界面后立即生效，无需重启
         if (::deepSeekManager.isInitialized) {
+            deepSeekManager.syncEnabledFromPrefs()
             deepSeekManager.onResume()
         }
     }
