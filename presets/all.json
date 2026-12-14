@@ -16,7 +16,7 @@
         {
           "name": "天猫",
           "packageName": "com.tmall.wireless",
-          "urlPattern": "tmall://s.tmall.com/search?q=%s",
+          "urlPattern": "tmall://page.tm/search?q=%s",
           "urlPattern2": "https://list.tmall.com/search_product.htm?q=%s",
           "useWebFallback": false,
           "useTextIcon": false
@@ -24,7 +24,7 @@
         {
           "name": "京东",
           "packageName": "com.jingdong.app.mall",
-          "urlPattern": "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"search\",\"keyWord\":\"%s\"}",
+          "urlPattern": "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"productList\",\"keyWord\":\"%s\",\"from\":\"search\"}",
           "urlPattern2": "https://search.jd.com/Search?keyword=%s",
           "useWebFallback": false,
           "useTextIcon": false
@@ -70,7 +70,7 @@
         {
           "name": "哔哩哔哩",
           "packageName": "tv.danmaku.bili",
-          "urlPattern": "bilibili://search/%s",
+          "urlPattern": "bilibili://search?keyword=%s",
           "urlPattern2": "https://search.bilibili.com/all?keyword=%s",
           "useWebFallback": false,
           "useTextIcon": false
@@ -78,7 +78,7 @@
         {
           "name": "抖音",
           "packageName": "com.ss.android.ugc.aweme",
-          "urlPattern": "snssdk1128://search/trending?keyword=%s",
+          "urlPattern": "snssdk1128://search?keyword=%s",
           "urlPattern2": "https://www.douyin.com/search/%s",
           "useWebFallback": false,
           "useTextIcon": false
@@ -142,23 +142,23 @@
           "packageName": "com.netease.cloudmusic",
           "urlPattern": "orpheus://search?keyword=%s",
           "urlPattern2": "https://music.163.com/#/search/m/?s=%s",
-          "useWebFallback": false,
+          "useWebFallback": true,
           "useTextIcon": false
         },
         {
           "name": "QQ音乐",
           "packageName": "com.tencent.qqmusic",
           "urlPattern": "qqmusic://search?query=%s",
-          "urlPattern2": "https://y.qq.com/#type=search&kw=%s",
-          "useWebFallback": false,
+          "urlPattern2": "https://y.qq.com/n/ryqq/search?w=%s",
+          "useWebFallback": true,
           "useTextIcon": false
         },
         {
           "name": "酷狗音乐",
           "packageName": "com.kugou.android",
           "urlPattern": "kugou://search?keyword=%s",
-          "urlPattern2": "https://www.kugou.com/yy/html/search.html#searchSongType=0&searchType=0&searchKey=%s",
-          "useWebFallback": false,
+          "urlPattern2": "https://www.kugou.com/yy/html/search.html#searchType=song&searchKeyWord=%s",
+          "useWebFallback": true,
           "useTextIcon": false
         },
         {
@@ -166,7 +166,7 @@
           "packageName": "cn.kuwo.player",
           "urlPattern": "kuwo://search?keyword=%s",
           "urlPattern2": "https://www.kuwo.cn/search/list?key=%s",
-          "useWebFallback": false,
+          "useWebFallback": true,
           "useTextIcon": false
         },
         {
@@ -174,15 +174,15 @@
           "packageName": "cmcc.mmusic",
           "urlPattern": "migu://search?keyword=%s",
           "urlPattern2": "https://music.migu.cn/v3/search?keyword=%s",
-          "useWebFallback": false,
+          "useWebFallback": true,
           "useTextIcon": false
         },
         {
           "name": "汽水音乐",
-          "packageName": "com.ss.android.ugc.audio",
+          "packageName": "com.luna.music",
           "urlPattern": "soda://search?keyword=%s",
           "urlPattern2": "https://www.douyin.com/search/%s",
-          "useWebFallback": false,
+          "useWebFallback": true,
           "useTextIcon": false
         }
       ]
@@ -218,7 +218,7 @@
         {
           "name": "豆瓣",
           "packageName": "com.douban.frodo",
-          "urlPattern": "douban://search?q=%s",
+          "urlPattern": "douban:///search?q=%s",
           "urlPattern2": "https://www.douban.com/search?q=%s",
           "useWebFallback": false,
           "useTextIcon": false
@@ -256,7 +256,7 @@
         {
           "name": "大众点评",
           "packageName": "com.dianping.v1",
-          "urlPattern": "dianping://search?keyword=%s",
+          "urlPattern": "dianping://searchshoplist?keyword=%s",
           "urlPattern2": "https://m.dianping.com/search/keyword/%s",
           "useWebFallback": false,
           "useTextIcon": false

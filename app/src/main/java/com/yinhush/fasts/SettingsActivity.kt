@@ -615,30 +615,31 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         private fun buildFallbackPresets(): List<PresetGroup> {
-            fun app(name: String, pkg: String, pattern: String, web: String) = SearchUrl(
+            fun app(name: String, pkg: String, pattern: String, web: String, useWeb: Boolean = false) = SearchUrl(
                 name = name,
                 urlPattern = pattern,
                 urlPattern2 = web,
                 packageName = pkg,
                 groupId = -1,
                 isEnabled = true,
+                isUrl2Selected = useWeb,
                 userAgent = "mobile"
             )
             return listOf(
                 PresetGroup("购物", "#FF0000", listOf(
                     app("淘宝", "com.taobao.taobao", "taobao://s.taobao.com/search?q=%s", "https://s.taobao.com/search?q=%s"),
-                    app("京东", "com.jingdong.app.mall", "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"search\",\"keyWord\":\"%s\"}", "https://search.jd.com/Search?keyword=%s"),
+                    app("京东", "com.jingdong.app.mall", "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"productList\",\"keyWord\":\"%s\",\"from\":\"search\"}", "https://search.jd.com/Search?keyword=%s"),
                     app("拼多多", "com.xunmeng.pinduoduo", "pinduoduo://com.xunmeng.pinduoduo/search_result.html?search_key=%s", "https://mobile.yangkeduo.com/search_result.html?search_key=%s")
                 )),
                 PresetGroup("视频", "#E91E63", listOf(
-                    app("哔哩哔哩", "tv.danmaku.bili", "bilibili://search/%s", "https://search.bilibili.com/all?keyword=%s"),
-                    app("抖音", "com.ss.android.ugc.aweme", "snssdk1128://search/trending?keyword=%s", "https://www.douyin.com/search/%s"),
+                    app("哔哩哔哩", "tv.danmaku.bili", "bilibili://search?keyword=%s", "https://search.bilibili.com/all?keyword=%s"),
+                    app("抖音", "com.ss.android.ugc.aweme", "snssdk1128://search?keyword=%s", "https://www.douyin.com/search/%s"),
                     app("腾讯视频", "com.tencent.qqlive", "tenvideo://search?keyword=%s", "https://v.qq.com/x/search/?q=%s")
                 )),
                 PresetGroup("音乐", "#673AB7", listOf(
-                    app("网易云音乐", "com.netease.cloudmusic", "orpheus://search?keyword=%s", "https://music.163.com/#/search/m/?s=%s"),
-                    app("QQ音乐", "com.tencent.qqmusic", "qqmusic://search?query=%s", "https://y.qq.com/#type=search&kw=%s"),
-                    app("酷狗音乐", "com.kugou.android", "kugou://search?keyword=%s", "https://www.kugou.com/yy/html/search.html")
+                    app("网易云音乐", "com.netease.cloudmusic", "orpheus://search?keyword=%s", "https://music.163.com/#/search/m/?s=%s", true),
+                    app("QQ音乐", "com.tencent.qqmusic", "qqmusic://search?query=%s", "https://y.qq.com/n/ryqq/search?w=%s", true),
+                    app("酷狗音乐", "com.kugou.android", "kugou://search?keyword=%s", "https://www.kugou.com/yy/html/search.html#searchType=song&searchKeyWord=%s", true)
                 ))
             )
         }

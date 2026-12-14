@@ -85,39 +85,52 @@ object UrlLauncher {
 
                 try {
                     val uri = formattedUrl.toUri()
+                    val isWeb = isWebUrl(formattedUrl)
 
-                    // 检查是否是网页链接且使用内置浏览器
-                    if (useBuiltInBrowser && isWebUrl(formattedUrl) && !isAppIntentUrl(formattedUrl)) {
-                        // 使用内置浏览器打开
+                    // 网页链接 + 内置浏览器：直接在 WebView 打开
+                    if (useBuiltInBrowser && isWeb) {
                         openInBuiltInBrowser(context, url.copy(urlPattern = formattedUrl))
                         launchCount++
-                    } else {
-                        // 使用默认浏览器或应用打开
-                        val intent = Intent(Intent.ACTION_VIEW, uri)
-
-                        // 如果指定了包名，并且该包已安装，则使用指定的应用打开
-                        if (url.packageName.isNotEmpty()) {
-                            val packageManager = context.packageManager
-                            if (isPackageInstalled(url.packageName, packageManager)) {
-                                intent.setPackage(url.packageName)
-                            } else {
-                                showError(context, "指定的应用未安装: ${url.name} (${url.packageName})")
-                                // 尝试不指定包名继续打开
-                                val genericIntent = Intent(Intent.ACTION_VIEW, uri)
-                                genericIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                context.startActivity(genericIntent)
-                                launchCount++
-                                continue
-                            }
-                        }
-
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        context.startActivity(intent)
-                        launchCount++
+                        continue
                     }
+
+                    // 构造 intent，若目标应用已安装则指定包名
+                    val intent = Intent(Intent.ACTION_VIEW, uri)
+                    if (url.packageName.isNotEmpty() && isPackageInstalled(url.packageName, context.packageManager)) {
+                        intent.setPackage(url.packageName)
+                    }
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+                    // scheme 无法被任何 Activity 解析时降级到网页搜索，避免“点了没反应”
+                    val resolvable = try {
+                        intent.resolveActivity(context.packageManager) != null
+                    } catch (e: Exception) {
+                        false
+                    }
+
+                    if (!resolvable && !isWeb && url.urlPattern2.isNotBlank()) {
+                        Log.w(TAG, "scheme 不可解析，降级网页: $formattedUrl")
+                        val webFormatted = if (url.urlPattern2.contains("%s")) {
+                            url.urlPattern2.replace("%s", Uri.encode(searchQuery))
+                        } else {
+                            url.urlPattern2
+                        }
+                        val webIntent = Intent(Intent.ACTION_VIEW, webFormatted.toUri())
+                        webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        try {
+                            context.startActivity(webIntent)
+                            launchCount++
+                        } catch (we: Exception) {
+                            showError(context, "无法打开链接: ${url.name}")
+                        }
+                        continue
+                    }
+
+                    context.startActivity(intent)
+                    launchCount++
                 } catch (e: Exception) {
-                    Log.e(TAG, "URL格式错误: $formattedUrl", e)
-                    showError(context, "URL格式错误: ${url.name}")
+                    Log.e(TAG, "URL格式错误或启动失败: $formattedUrl", e)
+                    showError(context, "无法打开链接: ${url.name}")
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "启动错误: ${url.name}", e)
