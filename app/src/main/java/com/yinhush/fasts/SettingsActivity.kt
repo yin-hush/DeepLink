@@ -525,61 +525,98 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         /**
-         * 从 GitHub 读取 presets/ 下的分类预设文件，并让用户勾选导入
+         * 从 GitHub 读取单个 presets/all.json，并让用户勾选导入
          */
         private fun loadPresetFromGithub() {
             Toast.makeText(requireContext(), "正在读取 GitHub 预设…", Toast.LENGTH_SHORT).show()
             CoroutineScope(Dispatchers.IO).launch {
+                val groups = mutableListOf<PresetGroup>()
+                var usedBuiltin = false
                 try {
-                    val index = JSONObject(fetchPresetFile("index.json"))
-                    val categories: JSONArray = index.getJSONArray("categories")
-                    val groups = mutableListOf<PresetGroup>()
-                    val labels = mutableListOf<String>()
-                    val groupIndexes = mutableListOf<Int>()
-                    val allUrls = mutableListOf<SearchUrl>()
-
+                    val presetJson = JSONObject(fetchPresetFile("all.json"))
+                    val categories: JSONArray = presetJson.getJSONArray("categories")
                     for (i in 0 until categories.length()) {
                         val category = categories.getJSONObject(i)
                         val categoryName = category.getString("name")
-                        val fileName = category.getString("file")
                         val color = category.optString("color", "")
-
-                        val fileJson = JSONObject(fetchPresetFile(fileName))
-                        val apps = fileJson.getJSONArray("apps")
+                        val apps = category.getJSONArray("apps")
                         val groupUrls = mutableListOf<SearchUrl>()
-
                         for (j in 0 until apps.length()) {
                             val app = apps.getJSONObject(j)
-                            val appName = app.getString("name")
-                            val url = SearchUrl(
-                                name = appName,
-                                urlPattern = app.optString("urlPattern", ""),
-                                urlPattern2 = app.optString("urlPattern2", ""),
-                                isUrl2Selected = app.optBoolean("useWebFallback", false),
-                                packageName = app.optString("packageName", ""),
-                                groupId = -1,
-                                orderIndex = j,
-                                isEnabled = true,
-                                useTextIcon = app.optBoolean("useTextIcon", false),
-                                userAgent = "mobile"
+                            groupUrls.add(
+                                SearchUrl(
+                                    name = app.getString("name"),
+                                    urlPattern = app.optString("urlPattern", ""),
+                                    urlPattern2 = app.optString("urlPattern2", ""),
+                                    isUrl2Selected = app.optBoolean("useWebFallback", false),
+                                    packageName = app.optString("packageName", ""),
+                                    groupId = -1,
+                                    orderIndex = j,
+                                    isEnabled = true,
+                                    useTextIcon = app.optBoolean("useTextIcon", false),
+                                    userAgent = "mobile"
+                                )
                             )
-                            groupUrls.add(url)
-                            allUrls.add(url)
-                            labels.add("$categoryName · $appName")
-                            groupIndexes.add(i)
                         }
                         groups.add(PresetGroup(categoryName, color.ifBlank { null }, groupUrls))
                     }
-
-                    withContext(Dispatchers.Main) {
-                        showPresetImportDialog(groups, labels, groupIndexes, allUrls)
-                    }
                 } catch (e: Exception) {
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(requireContext(), "读取预设失败: ${e.message}", Toast.LENGTH_LONG).show()
+                    groups.clear()
+                    usedBuiltin = true
+                }
+
+                if (groups.isEmpty()) {
+                    groups.addAll(buildFallbackPresets())
+                    usedBuiltin = true
+                }
+
+                val labels = mutableListOf<String>()
+                val groupIndexes = mutableListOf<Int>()
+                val allUrls = mutableListOf<SearchUrl>()
+                groups.forEachIndexed { groupIndex, group ->
+                    group.urls.forEach { url ->
+                        labels.add("${group.name} · ${url.name}")
+                        groupIndexes.add(groupIndex)
+                        allUrls.add(url)
                     }
                 }
+
+                withContext(Dispatchers.Main) {
+                    if (usedBuiltin) {
+                        Toast.makeText(requireContext(), "网络预设不可用，已加载内置预设", Toast.LENGTH_SHORT).show()
+                    }
+                    showPresetImportDialog(groups, labels, groupIndexes, allUrls)
+                }
             }
+        }
+
+        private fun buildFallbackPresets(): List<PresetGroup> {
+            fun app(name: String, pkg: String, pattern: String, web: String) = SearchUrl(
+                name = name,
+                urlPattern = pattern,
+                urlPattern2 = web,
+                packageName = pkg,
+                groupId = -1,
+                isEnabled = true,
+                userAgent = "mobile"
+            )
+            return listOf(
+                PresetGroup("购物", "#FF0000", listOf(
+                    app("淘宝", "com.taobao.taobao", "taobao://s.taobao.com/search?q=%s", "https://s.taobao.com/search?q=%s"),
+                    app("京东", "com.jingdong.app.mall", "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"search\",\"keyWord\":\"%s\"}", "https://search.jd.com/Search?keyword=%s"),
+                    app("拼多多", "com.xunmeng.pinduoduo", "pinduoduo://com.xunmeng.pinduoduo/search_result.html?search_key=%s", "https://mobile.yangkeduo.com/search_result.html?search_key=%s")
+                )),
+                PresetGroup("视频", "#E91E63", listOf(
+                    app("哔哩哔哩", "tv.danmaku.bili", "bilibili://search/%s", "https://search.bilibili.com/all?keyword=%s"),
+                    app("抖音", "com.ss.android.ugc.aweme", "snssdk1128://search/trending?keyword=%s", "https://www.douyin.com/search/%s"),
+                    app("腾讯视频", "com.tencent.qqlive", "tenvideo://search?keyword=%s", "https://v.qq.com/x/search/?q=%s")
+                )),
+                PresetGroup("音乐", "#673AB7", listOf(
+                    app("网易云音乐", "com.netease.cloudmusic", "orpheus://search?keyword=%s", "https://music.163.com/#/search/m/?s=%s"),
+                    app("QQ音乐", "com.tencent.qqmusic", "qqmusic://search?query=%s", "https://y.qq.com/#type=search&kw=%s"),
+                    app("酷狗音乐", "com.kugou.android", "kugou://search?keyword=%s", "https://www.kugou.com/yy/html/search.html")
+                ))
+            )
         }
 
         private fun showPresetImportDialog(

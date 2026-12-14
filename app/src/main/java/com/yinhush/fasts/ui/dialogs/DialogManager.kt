@@ -31,8 +31,11 @@ import com.yinhush.fasts.databinding.DialogAddUrlBinding
 import com.yinhush.fasts.databinding.DialogEditGroupBinding
 import com.yinhush.fasts.databinding.DialogEditUrlBinding
 import com.yinhush.fasts.utils.IconLoader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class DialogManager(
     private val context: Context,
@@ -348,6 +351,20 @@ class DialogManager(
             .show()
     }
 
+    /**
+     * 应用选择页返回结果后回填到当前弹窗，并通知弹窗内部回调
+     */
+    fun handleAppSelectionResult(packageName: String, appName: String) {
+        currentPackageNameEditText?.setText(packageName)
+        if (packageName.isNotEmpty()) {
+            currentSelectedAppNameTextView?.text = context.getString(R.string.selected_app_format, appName)
+            currentSelectedAppNameTextView?.visibility = View.VISIBLE
+        } else {
+            currentSelectedAppNameTextView?.visibility = View.GONE
+        }
+        onAppSelectedGlobal?.invoke(packageName, appName)
+    }
+
     private fun setupAppSelection(packageNameEditText: EditText, appNameTextView: TextView, onSelected: (String, String) -> Unit) {
         currentPackageNameEditText = packageNameEditText
         currentSelectedAppNameTextView = appNameTextView
@@ -401,10 +418,15 @@ class DialogManager(
 
         dialogBinding.btnRefreshIcon.setOnClickListener {
             if (dialogBinding.radioButtonAutoIcon.isChecked) {
-                Toast.makeText(context, "正在刷新图标...", Toast.LENGTH_SHORT).show()
-                val tempUrl = searchUrl.copy()
-                tempUrl.forceRefresh = true
-                updateIconPreview(dialogBinding, tempUrl)
+                Toast.makeText(context, "正在刷新图标…", Toast.LENGTH_SHORT).show()
+                CoroutineScope(Dispatchers.IO).launch {
+                    // forceUpdateIcon 会绕过内存/本地缓存重新获取图标
+                    val refreshed = IconLoader.forceUpdateIcon(context, searchUrl)
+                    withContext(Dispatchers.Main) {
+                        dialogBinding.imageViewIconPreview.setImageDrawable(refreshed)
+                        Toast.makeText(context, "图标已刷新", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
 

@@ -155,7 +155,8 @@ class MainActivity : AppCompatActivity() {
                 val data = result.data
                 val packageName = data?.getStringExtra(com.yinhush.fasts.activities.AppSelectionActivity.EXTRA_PACKAGE_NAME) ?: ""
                 val appName = data?.getStringExtra(com.yinhush.fasts.activities.AppSelectionActivity.EXTRA_APP_NAME) ?: ""
-                appSelectionManager.handleAppSelectionResult(packageName, appName)
+                // 结果要回到当前打开的新增/编辑弹窗，而不是空实现的 AppSelectionManager
+                dialogManager.handleAppSelectionResult(packageName, appName)
             }
         }
 
