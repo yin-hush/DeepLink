@@ -85,11 +85,6 @@ class SettingsActivity : AppCompatActivity() {
             SearchViewModelFactory((requireActivity().application as SearchApplication).repository)
         }
 
-        companion object {
-            private const val PRESETS_BASE_URL =
-                "https://raw.githubusercontent.com/yin-hush/DeepLink/main/presets/"
-        }
-
         private val createBackupFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
             uri?.let { exportBackup(it) }
         }
@@ -359,6 +354,8 @@ class SettingsActivity : AppCompatActivity() {
             private const val WALLPAPER_PREFS = "wallpaper_prefs"
             private const val PREF_WALLPAPER_LIGHT_URI = "wallpaper_light_uri"
             private const val PREF_WALLPAPER_DARK_URI = "wallpaper_dark_uri"
+            private const val PRESETS_BASE_URL =
+                "https://raw.githubusercontent.com/yin-hush/DeepLink/main/presets/"
         }
 
         private fun exportBackup(uri: Uri) {
