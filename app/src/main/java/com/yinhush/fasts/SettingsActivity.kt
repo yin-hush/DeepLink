@@ -628,7 +628,7 @@ class SettingsActivity : AppCompatActivity() {
             return listOf(
                 PresetGroup("购物", "#FF0000", listOf(
                     app("淘宝", "com.taobao.taobao", "taobao://s.taobao.com/search?q=%s", "https://s.taobao.com/search?q=%s"),
-                    app("京东", "com.jingdong.app.mall", "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"productList\",\"keyWord\":\"%s\",\"from\":\"search\"}", "https://search.jd.com/Search?keyword=%s"),
+                    app("京东", "com.jingdong.app.mall", "openapp.jdmobile://virtual?params=%7B%22category%22%3A%22jump%22%2C%22des%22%3A%22productList%22%2C%22keyWord%22%3A%22%s%22%2C%22from%22%3A%22search%22%7D", "https://search.jd.com/Search?keyword=%s"),
                     app("拼多多", "com.xunmeng.pinduoduo", "pinduoduo://com.xunmeng.pinduoduo/search_result.html?search_key=%s", "https://mobile.yangkeduo.com/search_result.html?search_key=%s")
                 )),
                 PresetGroup("视频", "#E91E63", listOf(
@@ -638,7 +638,7 @@ class SettingsActivity : AppCompatActivity() {
                 )),
                 PresetGroup("音乐", "#673AB7", listOf(
                     app("网易云音乐", "com.netease.cloudmusic", "orpheus://search?keyword=%s", "https://music.163.com/#/search/m/?s=%s", true),
-                    app("QQ音乐", "com.tencent.qqmusic", "qqmusic://search?query=%s", "https://y.qq.com/n/ryqq/search?w=%s", true),
+                    app("QQ音乐", "com.tencent.qqmusic", "qqmusic://qq.com/ui/search?key=%s", "https://y.qq.com/n/ryqq/search?w=%s"),
                     app("酷狗音乐", "com.kugou.android", "kugou://search?keyword=%s", "https://www.kugou.com/yy/html/search.html#searchType=song&searchKeyWord=%s", true)
                 ))
             )

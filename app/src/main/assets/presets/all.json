@@ -24,7 +24,7 @@
         {
           "name": "京东",
           "packageName": "com.jingdong.app.mall",
-          "urlPattern": "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"productList\",\"keyWord\":\"%s\",\"from\":\"search\"}",
+          "urlPattern": "openapp.jdmobile://virtual?params=%7B%22category%22%3A%22jump%22%2C%22des%22%3A%22productList%22%2C%22keyWord%22%3A%22%s%22%2C%22from%22%3A%22search%22%7D",
           "urlPattern2": "https://search.jd.com/Search?keyword=%s",
           "useWebFallback": false,
           "useTextIcon": false
@@ -39,8 +39,8 @@
         },
         {
           "name": "闲鱼",
-          "packageName": "com.taobao.fleamarket",
-          "urlPattern": "fleamarket://searchitems?keyword=%s",
+          "packageName": "com.taobao.idlefish",
+          "urlPattern": "fleamarket://search_items?keyword=%s&searchType=0",
           "urlPattern2": "https://www.goofish.com/search?q=%s",
           "useWebFallback": false,
           "useTextIcon": false
@@ -102,7 +102,7 @@
         {
           "name": "爱奇艺",
           "packageName": "com.qiyi.video",
-          "urlPattern": "qiyi://search?key=%s",
+          "urlPattern": "iqiyi://mobile/search?keyword=%s",
           "urlPattern2": "https://so.iqiyi.com/so/q_%s",
           "useWebFallback": false,
           "useTextIcon": false
@@ -110,7 +110,7 @@
         {
           "name": "优酷",
           "packageName": "com.youku.phone",
-          "urlPattern": "youku://search?keyword=%s",
+          "urlPattern": "youku://search?q=%s",
           "urlPattern2": "https://so.youku.com/search_video/q_%s",
           "useWebFallback": false,
           "useTextIcon": false
@@ -148,9 +148,9 @@
         {
           "name": "QQ音乐",
           "packageName": "com.tencent.qqmusic",
-          "urlPattern": "qqmusic://search?query=%s",
+          "urlPattern": "qqmusic://qq.com/ui/search?key=%s",
           "urlPattern2": "https://y.qq.com/n/ryqq/search?w=%s",
-          "useWebFallback": true,
+          "useWebFallback": false,
           "useTextIcon": false
         },
         {
@@ -286,23 +286,23 @@
         {
           "name": "高德地图",
           "packageName": "com.autonavi.minimap",
-          "urlPattern": "androidamap://poi?keywords=%s&sourceApplication=fasts",
+          "urlPattern": "androidamap://poi?keywords=%s&sourceApplication=fasts&dev=0",
           "urlPattern2": "https://uri.amap.com/search?keyword=%s",
-          "useWebFallback": true,
+          "useWebFallback": false,
           "useTextIcon": false
         },
         {
           "name": "百度地图",
           "packageName": "com.baidu.BaiduMap",
-          "urlPattern": "baidumap://map/search?query=%s&source=fasts",
+          "urlPattern": "baidumap://map/place/search?query=%s&source=fasts",
           "urlPattern2": "https://map.baidu.com/search/%s",
-          "useWebFallback": true,
+          "useWebFallback": false,
           "useTextIcon": false
         },
         {
           "name": "携程旅行",
           "packageName": "ctrip.android.view",
-          "urlPattern": "ctrip://search?keyword=%s",
+          "urlPattern": "ctrip://wireless/search?keyword=%s",
           "urlPattern2": "https://m.ctrip.com/webapp/you/search/index?keyword=%s",
           "useWebFallback": false,
           "useTextIcon": false

@@ -4,7 +4,7 @@ FASTS 是基于 [soft-zihan/DeepLink](https://github.com/soft-zihan/DeepLink) �
 
 ## 更新说明
 
-- v2.6.0（当前）：核查并修正全部 36 个预设 App 参数——音乐类（QQ音乐/网易云/酷狗/酷我/咪咕/汽水）改用官方网页搜索兜底，修正 B站/抖音/天猫/京东/豆瓣/大众点评的 scheme 与参数名、汽水音乐包名；scheme 失效时自动降级网页搜索，避免点击无反应。
+- v2.6.0（当前）：依据 GitHub 开源项目（Droidance/aira-browser/TopoClaw/roubao/songshare）交叉核对并修正全部 36 个预设 App 参数。QQ音乐改用验证过的 `qqmusic://qq.com/ui/search?key=`（含多候选兜底）；修正闲鱼/爱奇艺/优酷/携程/京东（编码 JSON）/高德/百度地图等 scheme 与包名；音乐类无可靠搜索 scheme 的走网页兜底；scheme 失效自动降级网页搜索。
 - v2.5.0：修复“创建预设链接”弹窗只显示来源与数量、勾选列表不显示的问题（改用固定高度列表视图）。
 - v2.4.0：预设文件同时打包进 APK 作为兜底，弹窗显示来源与数量；补充 Android 11+ 包可见性声明，修复拼多多等应用不出现在选择列表、无法快捷启动的问题。
 - v2.3.0：预设合并为单个 `presets/all.json` 并增加内置兜底，避免弹窗为空；修复“刷新图标”因缓存无效的问题；修复选择应用后包名不回填。

@@ -84,12 +84,37 @@ object UrlLauncher {
                 }
 
                 try {
-                    val uri = formattedUrl.toUri()
-                    val isWeb = isWebUrl(formattedUrl)
+                    // QQ音乐：用多个开源项目验证过的候选写法，选第一个能被系统解析的，
+                    // 避免不同客户端版本对参数名/路径的差异导致“点了没反应”。
+                    var effectiveUrl = formattedUrl
+                    if (url.packageName == "com.tencent.qqmusic" && searchQuery.isNotBlank() &&
+                        !isWebUrl(formattedUrl) && !url.isUrl2Selected) {
+                        val q = Uri.encode(searchQuery)
+                        val pJson = Uri.encode("{\"query\":\"$searchQuery\"}")
+                        val candidates = listOf(
+                            "qqmusic://qq.com/ui/search?key=$q",
+                            "qqmusic://qq.com/ui/search?p=$pJson",
+                            "qqmusic://qq.com/ui/search",
+                            formattedUrl
+                        )
+                        effectiveUrl = candidates.firstOrNull { candidate ->
+                            val testIntent = Intent(Intent.ACTION_VIEW, candidate.toUri())
+                            testIntent.setPackage("com.tencent.qqmusic")
+                            try {
+                                testIntent.resolveActivity(context.packageManager) != null
+                            } catch (e: Exception) {
+                                false
+                            }
+                        } ?: formattedUrl
+                        Log.d(TAG, "QQ音乐采用候选: $effectiveUrl")
+                    }
+
+                    val uri = effectiveUrl.toUri()
+                    val isWeb = isWebUrl(effectiveUrl)
 
                     // 网页链接 + 内置浏览器：直接在 WebView 打开
                     if (useBuiltInBrowser && isWeb) {
-                        openInBuiltInBrowser(context, url.copy(urlPattern = formattedUrl))
+                        openInBuiltInBrowser(context, url.copy(urlPattern = effectiveUrl))
                         launchCount++
                         continue
                     }
