@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.util.TypedValue
+import android.view.DragEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -30,7 +31,8 @@ class GroupedSearchUrlAdapter(
     private val onIconDirectClick: (SearchUrl) -> Unit,
     private val onGroupCheckChanged: (UrlGroup, Boolean) -> Unit,
     private val onGroupExpandCollapse: (UrlGroup, Boolean) -> Unit,
-    private val onIconOrderChanged: (List<SearchUrl>) -> Unit
+    private val onIconOrderChanged: (List<SearchUrl>) -> Unit,
+    private val onIconMovedToGroup: (SearchUrl, Long, Int) -> Unit
 ) : ListAdapter<UrlGroup, GroupedSearchUrlAdapter.GroupWithIconsViewHolder>(GroupDiffCallback()) {
 
     private var isEditMode = false
@@ -122,15 +124,35 @@ class GroupedSearchUrlAdapter(
             buttonEditGroup.setOnClickListener { onEditItemClicked(group) }
             buttonAddUrlToGroup.setOnClickListener { onAddUrlClicked(group) }
 
+            // 拖到分组标题或图标区域空白处 = 移到该分组末尾
+            setupGroupDropTarget(groupHeader, group)
+            setupGroupDropTarget(iconsRecyclerView, group)
+
             if (group.isExpanded) {
                 iconsRecyclerView.visibility = View.VISIBLE
-                setupIconsRecyclerView(urls, isEditMode)
+                setupIconsRecyclerView(group, urls, isEditMode)
             } else {
                 iconsRecyclerView.visibility = View.GONE
             }
         }
 
-        private fun setupIconsRecyclerView(urls: List<SearchUrl>, isEditMode: Boolean) {
+        private fun setupGroupDropTarget(view: View, group: UrlGroup) {
+            view.setOnDragListener { _, event ->
+                when (event.action) {
+                    DragEvent.ACTION_DRAG_STARTED -> true
+                    DragEvent.ACTION_DROP -> {
+                        val dragged = event.localState as? SearchUrl
+                        if (dragged != null) {
+                            onIconMovedToGroup(dragged, group.id, group.urls.size)
+                        }
+                        true
+                    }
+                    else -> true
+                }
+            }
+        }
+
+        private fun setupIconsRecyclerView(group: UrlGroup, urls: List<SearchUrl>, isEditMode: Boolean) {
             val iconAdapter: IconAdapter
 
             if (iconsRecyclerView.adapter == null) {
@@ -154,6 +176,9 @@ class GroupedSearchUrlAdapter(
                         lastClickTime = currentTime
                     },
                     onEditIconClick = { searchUrl -> onEditItemClicked(searchUrl) },
+                    onIconMovedToGroup = { dragged, targetGroupId, index ->
+                        onIconMovedToGroup(dragged, targetGroupId, index)
+                    },
                     itemTouchHelperProvider = { itemTouchHelper!! }
                 )
                 iconsRecyclerView.adapter = iconAdapter
@@ -164,6 +189,7 @@ class GroupedSearchUrlAdapter(
                 iconAdapter = iconsRecyclerView.adapter as IconAdapter
             }
 
+            iconAdapter.setGroupId(group.id)
             iconAdapter.setSingleMode(this@GroupedSearchUrlAdapter.isSingleMode)
 
             if (itemTouchHelper == null) {

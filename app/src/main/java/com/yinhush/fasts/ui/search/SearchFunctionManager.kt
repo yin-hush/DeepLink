@@ -84,6 +84,8 @@ class SearchFunctionManager(
         }
 
         renderModeUi()
+        // 首次进入也要同步列表的点击行为与视觉状态，避免重启后仍显示勾选框
+        onModeChanged(isSingleMode)
         binding.buttonSearchModeToggle.setOnClickListener {
             isSingleMode = !isSingleMode
             appPreferences.setSingleSearchMode(isSingleMode)

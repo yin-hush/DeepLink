@@ -32,6 +32,7 @@ import java.util.Locale
 import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Color
+import android.util.Base64
 import java.lang.Throwable
 import java.net.HttpURLConnection
 import java.net.URL
@@ -488,13 +489,49 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         /**
+         * 优先走 GitHub API（raw.githubusercontent.com 在国内常被 DNS/网络拦截），
+         * 失败后再回退 raw 与公共镜像。
+         */
+        private fun fetchPresetFile(fileName: String): String {
+            val apiUrl = "https://api.github.com/repos/yin-hush/DeepLink/contents/presets/$fileName"
+            try {
+                val conn = URL(apiUrl).openConnection() as HttpURLConnection
+                conn.connectTimeout = 8000
+                conn.readTimeout = 8000
+                conn.requestMethod = "GET"
+                conn.setRequestProperty("Accept", "application/vnd.github+json")
+                conn.setRequestProperty("User-Agent", "FASTS")
+                val response = conn.inputStream.bufferedReader().readText()
+                val content = JSONObject(response).optString("content", "")
+                if (content.isNotBlank()) {
+                    return String(Base64.decode(content, Base64.DEFAULT), Charsets.UTF_8)
+                }
+            } catch (_: Exception) {
+            }
+
+            val rawUrl = PRESETS_BASE_URL + fileName
+            for (url in listOf(rawUrl, "https://ghproxy.net/$rawUrl")) {
+                try {
+                    val conn = URL(url).openConnection() as HttpURLConnection
+                    conn.connectTimeout = 8000
+                    conn.readTimeout = 8000
+                    conn.setRequestProperty("User-Agent", "FASTS")
+                    val text = conn.inputStream.bufferedReader().readText()
+                    if (text.isNotBlank()) return text
+                } catch (_: Exception) {
+                }
+            }
+            throw IOException("无法读取 $fileName，请检查网络或 GitHub 连接")
+        }
+
+        /**
          * 从 GitHub 读取 presets/ 下的分类预设文件，并让用户勾选导入
          */
         private fun loadPresetFromGithub() {
             Toast.makeText(requireContext(), "正在读取 GitHub 预设…", Toast.LENGTH_SHORT).show()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val index = JSONObject(URL(PRESETS_BASE_URL + "index.json").readText())
+                    val index = JSONObject(fetchPresetFile("index.json"))
                     val categories: JSONArray = index.getJSONArray("categories")
                     val groups = mutableListOf<PresetGroup>()
                     val labels = mutableListOf<String>()
@@ -507,7 +544,7 @@ class SettingsActivity : AppCompatActivity() {
                         val fileName = category.getString("file")
                         val color = category.optString("color", "")
 
-                        val fileJson = JSONObject(URL(PRESETS_BASE_URL + fileName).readText())
+                        val fileJson = JSONObject(fetchPresetFile(fileName))
                         val apps = fileJson.getJSONArray("apps")
                         val groupUrls = mutableListOf<SearchUrl>()
 

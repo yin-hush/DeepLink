@@ -101,7 +101,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="• 点击顶栏的“编辑”按钮进入编辑模式，可以添加、修改、删除和排序分组与链接。"
+            android:text="• 点击顶栏的“编辑”按钮进入编辑模式，可以添加、修改、删除和排序分组与链接；长按图标可拖到其他分组，编辑弹窗中也可直接切换所属分组。"
             android:layout_marginTop="4dp"/>
         <TextView
             android:layout_width="match_parent"

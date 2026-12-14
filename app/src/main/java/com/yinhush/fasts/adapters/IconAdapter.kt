@@ -1,5 +1,7 @@
 package com.yinhush.fasts.adapters
 
+import android.content.ClipData
+import android.view.DragEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,11 +20,17 @@ class IconAdapter(
     private val onIconClick: (SearchUrl) -> Unit,
     private val onIconDirectClick: (SearchUrl) -> Unit,
     private val onEditIconClick: (SearchUrl) -> Unit,
+    private val onIconMovedToGroup: (SearchUrl, Long, Int) -> Unit,
     private val itemTouchHelperProvider: () -> ItemTouchHelper
 ) : ListAdapter<SearchUrl, IconAdapter.IconViewHolder>(IconDiffCallback()) {
 
     private var isEditMode = false
     private var isSingleMode = false
+    private var currentGroupId: Long = -1
+
+    fun setGroupId(groupId: Long) {
+        currentGroupId = groupId
+    }
 
     fun setSingleMode(singleMode: Boolean) {
         if (isSingleMode != singleMode) {
@@ -78,9 +86,24 @@ class IconAdapter(
             }
 
             itemView.setOnLongClickListener {
-                // Icon dragging is not restricted to edit mode
-                itemTouchHelperProvider().startDrag(this)
+                // 拖动可跨分组；放到另一个分组或另一个图标上即可移动/排序
+                val data = ClipData.newPlainText("fasts_url_id", searchUrl.id.toString())
+                itemView.startDrag(data, View.DragShadowBuilder(itemView), searchUrl, 0)
                 true
+            }
+
+            itemView.setOnDragListener { _, event ->
+                when (event.action) {
+                    DragEvent.ACTION_DRAG_STARTED -> true
+                    DragEvent.ACTION_DROP -> {
+                        val dragged = event.localState as? SearchUrl
+                        if (dragged != null && dragged.id != searchUrl.id && currentGroupId >= 0) {
+                            onIconMovedToGroup(dragged, currentGroupId, searchUrl.orderIndex)
+                        }
+                        true
+                    }
+                    else -> true
+                }
             }
 
             // 单点模式不展示任何勾选框/选中态，整个图标区域都是跳转热区

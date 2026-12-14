@@ -70,7 +70,10 @@ class RecyclerViewManager(
             onGroupExpandCollapse = { group, isExpanded ->
                 searchViewModel.updateGroupExpanded(group, isExpanded)
             },
-            onIconOrderChanged = onIconOrderChanged
+            onIconOrderChanged = onIconOrderChanged,
+            onIconMovedToGroup = { draggedUrl, targetGroupId, targetIndex ->
+                searchViewModel.moveUrlToGroup(draggedUrl, targetGroupId, targetIndex)
+            }
         )
         binding.recyclerViewUrls.adapter = groupedAdapter
 

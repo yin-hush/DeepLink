@@ -156,6 +156,20 @@ class DialogManager(
         // 应用主题颜色
         applyThemeColor(dialogBinding)
 
+        // 所属分组选择（编辑时可切换分组）
+        val currentGroups = searchViewModel.allGroups.value
+        val groupAdapter = ArrayAdapter(
+            context,
+            android.R.layout.simple_spinner_item,
+            currentGroups.map { it.name }
+        )
+        groupAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        dialogBinding.spinnerGroup.adapter = groupAdapter
+        val currentGroupIndex = currentGroups.indexOfFirst { it.id == searchUrl.groupId }
+        if (currentGroupIndex >= 0) {
+            dialogBinding.spinnerGroup.setSelection(currentGroupIndex)
+        }
+
         // 预填充现有值
         dialogBinding.editTextUrlName.setText(searchUrl.name)
         dialogBinding.editTextUrlPattern.setText(searchUrl.urlPattern)
@@ -237,7 +251,13 @@ class DialogManager(
                     cookie = dialogBinding.editTextCookie.text.toString().trim() // 只保存手动Cookie
                 )
 
-                searchViewModel.updateUrl(updatedUrl)
+                val selectedGroup = currentGroups.getOrNull(dialogBinding.spinnerGroup.selectedItemPosition)
+                if (selectedGroup != null && selectedGroup.id != searchUrl.groupId) {
+                    // 分组发生变化：移动到新分组末尾，界面与数据库同步更新
+                    searchViewModel.moveUrlToGroup(updatedUrl, selectedGroup.id, Int.MAX_VALUE)
+                } else {
+                    searchViewModel.updateUrl(updatedUrl)
+                }
                 // 保存后自动退出编辑模式，让用户立即看到更新后的内容
                 onExitEditMode()
                 Toast.makeText(context, "已更新", Toast.LENGTH_SHORT).show()
