@@ -524,50 +524,71 @@ class SettingsActivity : AppCompatActivity() {
             throw IOException("无法读取 $fileName，请检查网络或 GitHub 连接")
         }
 
+        private fun readPresetFromAsset(): String? {
+            return try {
+                requireContext().assets.open("presets/all.json").bufferedReader().use { it.readText() }
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        private fun parsePresetJson(presetText: String): MutableList<PresetGroup> {
+            val groups = mutableListOf<PresetGroup>()
+            val presetJson = JSONObject(presetText)
+            val categories: JSONArray = presetJson.getJSONArray("categories")
+            for (i in 0 until categories.length()) {
+                val category = categories.getJSONObject(i)
+                val categoryName = category.getString("name")
+                val color = category.optString("color", "")
+                val apps = category.getJSONArray("apps")
+                val groupUrls = mutableListOf<SearchUrl>()
+                for (j in 0 until apps.length()) {
+                    val app = apps.getJSONObject(j)
+                    groupUrls.add(
+                        SearchUrl(
+                            name = app.getString("name"),
+                            urlPattern = app.optString("urlPattern", ""),
+                            urlPattern2 = app.optString("urlPattern2", ""),
+                            isUrl2Selected = app.optBoolean("useWebFallback", false),
+                            packageName = app.optString("packageName", ""),
+                            groupId = -1,
+                            orderIndex = j,
+                            isEnabled = true,
+                            useTextIcon = app.optBoolean("useTextIcon", false),
+                            userAgent = "mobile"
+                        )
+                    )
+                }
+                groups.add(PresetGroup(categoryName, color.ifBlank { null }, groupUrls))
+            }
+            return groups
+        }
+
         /**
-         * 从 GitHub 读取单个 presets/all.json，并让用户勾选导入
+         * 优先读 GitHub 的 presets/all.json；失败则读 APK 内置的同名文件；再失败用精简内置预设。
          */
         private fun loadPresetFromGithub() {
-            Toast.makeText(requireContext(), "正在读取 GitHub 预设…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "正在读取预设…", Toast.LENGTH_SHORT).show()
             CoroutineScope(Dispatchers.IO).launch {
-                val groups = mutableListOf<PresetGroup>()
-                var usedBuiltin = false
+                var groups = mutableListOf<PresetGroup>()
+                var source = "GitHub"
+
                 try {
-                    val presetJson = JSONObject(fetchPresetFile("all.json"))
-                    val categories: JSONArray = presetJson.getJSONArray("categories")
-                    for (i in 0 until categories.length()) {
-                        val category = categories.getJSONObject(i)
-                        val categoryName = category.getString("name")
-                        val color = category.optString("color", "")
-                        val apps = category.getJSONArray("apps")
-                        val groupUrls = mutableListOf<SearchUrl>()
-                        for (j in 0 until apps.length()) {
-                            val app = apps.getJSONObject(j)
-                            groupUrls.add(
-                                SearchUrl(
-                                    name = app.getString("name"),
-                                    urlPattern = app.optString("urlPattern", ""),
-                                    urlPattern2 = app.optString("urlPattern2", ""),
-                                    isUrl2Selected = app.optBoolean("useWebFallback", false),
-                                    packageName = app.optString("packageName", ""),
-                                    groupId = -1,
-                                    orderIndex = j,
-                                    isEnabled = true,
-                                    useTextIcon = app.optBoolean("useTextIcon", false),
-                                    userAgent = "mobile"
-                                )
-                            )
+                    groups = parsePresetJson(fetchPresetFile("all.json"))
+                } catch (_: Exception) {
+                    val assetText = readPresetFromAsset()
+                    if (!assetText.isNullOrBlank()) {
+                        try {
+                            groups = parsePresetJson(assetText)
+                            source = "内置预设文件"
+                        } catch (_: Exception) {
                         }
-                        groups.add(PresetGroup(categoryName, color.ifBlank { null }, groupUrls))
                     }
-                } catch (e: Exception) {
-                    groups.clear()
-                    usedBuiltin = true
                 }
 
                 if (groups.isEmpty()) {
-                    groups.addAll(buildFallbackPresets())
-                    usedBuiltin = true
+                    groups = buildFallbackPresets().toMutableList()
+                    source = "内置精简预设"
                 }
 
                 val labels = mutableListOf<String>()
@@ -582,10 +603,10 @@ class SettingsActivity : AppCompatActivity() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    if (usedBuiltin) {
-                        Toast.makeText(requireContext(), "网络预设不可用，已加载内置预设", Toast.LENGTH_SHORT).show()
+                    if (source != "GitHub") {
+                        Toast.makeText(requireContext(), "已使用$source（${labels.size} 项）", Toast.LENGTH_SHORT).show()
                     }
-                    showPresetImportDialog(groups, labels, groupIndexes, allUrls)
+                    showPresetImportDialog(groups, labels, groupIndexes, allUrls, source)
                 }
             }
         }
@@ -623,12 +644,13 @@ class SettingsActivity : AppCompatActivity() {
             groups: List<PresetGroup>,
             labels: List<String>,
             groupIndexes: List<Int>,
-            allUrls: List<SearchUrl>
+            allUrls: List<SearchUrl>,
+            source: String = "GitHub"
         ) {
             val checked = BooleanArray(labels.size)
             AlertDialog.Builder(requireContext())
                 .setTitle("创建预设链接")
-                .setMessage("从 GitHub 预设中选择要添加的 App（可多选）")
+                .setMessage("来源：$source，共 ${labels.size} 个 App（可多选）")
                 .setMultiChoiceItems(labels.toTypedArray(), checked) { _, which, isChecked ->
                     checked[which] = isChecked
                 }

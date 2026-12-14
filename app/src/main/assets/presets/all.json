@@ -1,0 +1,329 @@
+{
+  "version": 2,
+  "categories": [
+    {
+      "name": "购物",
+      "color": "#FF0000",
+      "apps": [
+        {
+          "name": "淘宝",
+          "packageName": "com.taobao.taobao",
+          "urlPattern": "taobao://s.taobao.com/search?q=%s",
+          "urlPattern2": "https://s.taobao.com/search?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "天猫",
+          "packageName": "com.tmall.wireless",
+          "urlPattern": "tmall://s.tmall.com/search?q=%s",
+          "urlPattern2": "https://list.tmall.com/search_product.htm?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "京东",
+          "packageName": "com.jingdong.app.mall",
+          "urlPattern": "openApp.jdMobile://virtual?params={\"category\":\"jump\",\"des\":\"search\",\"keyWord\":\"%s\"}",
+          "urlPattern2": "https://search.jd.com/Search?keyword=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "拼多多",
+          "packageName": "com.xunmeng.pinduoduo",
+          "urlPattern": "pinduoduo://com.xunmeng.pinduoduo/search_result.html?search_key=%s",
+          "urlPattern2": "https://mobile.yangkeduo.com/search_result.html?search_key=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "闲鱼",
+          "packageName": "com.taobao.fleamarket",
+          "urlPattern": "fleamarket://searchitems?keyword=%s",
+          "urlPattern2": "https://www.goofish.com/search?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "唯品会",
+          "packageName": "com.achievo.vipshop",
+          "urlPattern": "vipshop://search?keyword=%s",
+          "urlPattern2": "https://category.vip.com/suggest.php?keyword=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "苏宁易购",
+          "packageName": "com.suning.mobile.ebuy",
+          "urlPattern": "suning://search?keyword=%s",
+          "urlPattern2": "https://search.suning.com/%s/",
+          "useWebFallback": false,
+          "useTextIcon": false
+        }
+      ]
+    },
+    {
+      "name": "视频",
+      "color": "#E91E63",
+      "apps": [
+        {
+          "name": "哔哩哔哩",
+          "packageName": "tv.danmaku.bili",
+          "urlPattern": "bilibili://search/%s",
+          "urlPattern2": "https://search.bilibili.com/all?keyword=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "抖音",
+          "packageName": "com.ss.android.ugc.aweme",
+          "urlPattern": "snssdk1128://search/trending?keyword=%s",
+          "urlPattern2": "https://www.douyin.com/search/%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "快手",
+          "packageName": "com.kuaishou.nebula",
+          "urlPattern": "kwai://search?keyword=%s",
+          "urlPattern2": "https://www.kuaishou.com/search/video?searchKey=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "腾讯视频",
+          "packageName": "com.tencent.qqlive",
+          "urlPattern": "tenvideo://search?keyword=%s",
+          "urlPattern2": "https://v.qq.com/x/search/?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "爱奇艺",
+          "packageName": "com.qiyi.video",
+          "urlPattern": "qiyi://search?key=%s",
+          "urlPattern2": "https://so.iqiyi.com/so/q_%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "优酷",
+          "packageName": "com.youku.phone",
+          "urlPattern": "youku://search?keyword=%s",
+          "urlPattern2": "https://so.youku.com/search_video/q_%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "芒果TV",
+          "packageName": "com.hunantv.imgo.activity",
+          "urlPattern": "mgtv://search?keyword=%s",
+          "urlPattern2": "https://so.mgtv.com/so?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "西瓜视频",
+          "packageName": "com.ss.android.article.video",
+          "urlPattern": "snssdk32://search?keyword=%s",
+          "urlPattern2": "https://www.ixigua.com/search/%s/",
+          "useWebFallback": false,
+          "useTextIcon": false
+        }
+      ]
+    },
+    {
+      "name": "音乐",
+      "color": "#673AB7",
+      "apps": [
+        {
+          "name": "网易云音乐",
+          "packageName": "com.netease.cloudmusic",
+          "urlPattern": "orpheus://search?keyword=%s",
+          "urlPattern2": "https://music.163.com/#/search/m/?s=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "QQ音乐",
+          "packageName": "com.tencent.qqmusic",
+          "urlPattern": "qqmusic://search?query=%s",
+          "urlPattern2": "https://y.qq.com/#type=search&kw=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "酷狗音乐",
+          "packageName": "com.kugou.android",
+          "urlPattern": "kugou://search?keyword=%s",
+          "urlPattern2": "https://www.kugou.com/yy/html/search.html#searchSongType=0&searchType=0&searchKey=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "酷我音乐",
+          "packageName": "cn.kuwo.player",
+          "urlPattern": "kuwo://search?keyword=%s",
+          "urlPattern2": "https://www.kuwo.cn/search/list?key=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "咪咕音乐",
+          "packageName": "cmcc.mmusic",
+          "urlPattern": "migu://search?keyword=%s",
+          "urlPattern2": "https://music.migu.cn/v3/search?keyword=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "汽水音乐",
+          "packageName": "com.ss.android.ugc.audio",
+          "urlPattern": "soda://search?keyword=%s",
+          "urlPattern2": "https://www.douyin.com/search/%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        }
+      ]
+    },
+    {
+      "name": "社交媒体",
+      "color": "#2196F3",
+      "apps": [
+        {
+          "name": "知乎",
+          "packageName": "com.zhihu.android",
+          "urlPattern": "zhihu://search?q=%s",
+          "urlPattern2": "https://www.zhihu.com/search?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "小红书",
+          "packageName": "com.xingin.xhs",
+          "urlPattern": "xhsdiscover://search/result?keyword=%s",
+          "urlPattern2": "https://www.xiaohongshu.com/search_result?keyword=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "微博",
+          "packageName": "com.sina.weibo",
+          "urlPattern": "sinaweibo://searchall?q=%s",
+          "urlPattern2": "https://s.weibo.com/weibo?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "豆瓣",
+          "packageName": "com.douban.frodo",
+          "urlPattern": "douban://search?q=%s",
+          "urlPattern2": "https://www.douban.com/search?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "即刻",
+          "packageName": "com.ruguoapp.jike",
+          "urlPattern": "jike://search?query=%s",
+          "urlPattern2": "https://web.okjike.com/search?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        }
+      ]
+    },
+    {
+      "name": "外卖美食",
+      "color": "#4CAF50",
+      "apps": [
+        {
+          "name": "美团",
+          "packageName": "com.sankuai.meituan",
+          "urlPattern": "imeituan://www.meituan.com/search?q=%s",
+          "urlPattern2": "https://i.meituan.com/search?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "饿了么",
+          "packageName": "me.ele",
+          "urlPattern": "eleme://search?keyword=%s",
+          "urlPattern2": "https://h5.ele.me/search/?keyword=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "大众点评",
+          "packageName": "com.dianping.v1",
+          "urlPattern": "dianping://search?keyword=%s",
+          "urlPattern2": "https://m.dianping.com/search/keyword/%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "肯德基",
+          "packageName": "com.yumc.kfc",
+          "urlPattern": "kfc://search?keyword=%s",
+          "urlPattern2": "https://www.kfc.com.cn/search?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "瑞幸咖啡",
+          "packageName": "com.lkcoffee.app",
+          "urlPattern": "luckincoffee://search?keyword=%s",
+          "urlPattern2": "https://www.luckincoffee.com/search?q=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        }
+      ]
+    },
+    {
+      "name": "生活工具",
+      "color": "#FF9800",
+      "apps": [
+        {
+          "name": "高德地图",
+          "packageName": "com.autonavi.minimap",
+          "urlPattern": "androidamap://poi?keywords=%s&sourceApplication=fasts",
+          "urlPattern2": "https://uri.amap.com/search?keyword=%s",
+          "useWebFallback": true,
+          "useTextIcon": false
+        },
+        {
+          "name": "百度地图",
+          "packageName": "com.baidu.BaiduMap",
+          "urlPattern": "baidumap://map/search?query=%s&source=fasts",
+          "urlPattern2": "https://map.baidu.com/search/%s",
+          "useWebFallback": true,
+          "useTextIcon": false
+        },
+        {
+          "name": "携程旅行",
+          "packageName": "ctrip.android.view",
+          "urlPattern": "ctrip://search?keyword=%s",
+          "urlPattern2": "https://m.ctrip.com/webapp/you/search/index?keyword=%s",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "飞猪旅行",
+          "packageName": "com.taobao.trip",
+          "urlPattern": "fliggy://search?keyword=%s",
+          "urlPattern2": "https://h5.m.taobao.com/trip/home/index.html",
+          "useWebFallback": false,
+          "useTextIcon": false
+        },
+        {
+          "name": "铁路12306",
+          "packageName": "com.MobileTicket",
+          "urlPattern": "",
+          "urlPattern2": "https://www.12306.cn/index/",
+          "useWebFallback": true,
+          "useTextIcon": false
+        }
+      ]
+    }
+  ]
+}
