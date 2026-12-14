@@ -12,9 +12,11 @@ captures/
 *.class
 
 # Keystore files
-keystore.properties
 *.jks
 my-release-key.jks
+# FASTS 使用仓库内的固定 PKCS12 签名，保证不同版本可覆盖安装
+!keystore.properties
+!app/fasts-release.p12
 
 # Google services
 google-services.json

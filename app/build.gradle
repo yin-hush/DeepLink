@@ -8,11 +8,11 @@ android {
     compileSdkVersion 34
 
     defaultConfig {
-        applicationId "com.example.aggregatesearch"
+        applicationId "com.yinhush.fasts"
         minSdkVersion 24
         targetSdkVersion 34
-        versionCode 5
-        versionName "1.6"
+        versionCode 6
+        versionName "2.0.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -31,6 +31,7 @@ android {
             if (keystorePropertiesFile.exists()) {
                 keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
                 storeFile rootProject.file(keystoreProperties['storeFile'])
+                storeType keystoreProperties['storeType'] ?: 'JKS'
                 storePassword keystoreProperties['storePassword']
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
@@ -58,7 +59,7 @@ android {
             minifyEnabled false
         }
     }
-    namespace 'com.example.aggregatesearch'
+    namespace 'com.yinhush.fasts'
 }
 
 dependencies {

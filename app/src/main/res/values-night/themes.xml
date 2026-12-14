@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AggregateSearch" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.Fasts" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- ... other theme attributes ... -->
         <item name="colorSurfaceVariant">#333333</item>
     </style>

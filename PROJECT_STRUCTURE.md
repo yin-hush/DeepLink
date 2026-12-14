@@ -5,7 +5,7 @@ DeepLink 是一个安卓聚合搜索应用，允许用户通过一个搜索框�
 
 ## 2. 核心目录结构与关键函数
 
-### 2.1 `com.example.aggregatesearch` (根包)
+### 2.1 `com.yinhush.fasts` (根包)
 - **`MainActivity.kt`**: 应用主界面。
     - `onCreate()`: 初始化 UI、工具类、管理器及浏览器。
     - `observeDataChanges()`: 监听 `ViewModel` 数据流并更新 UI。
@@ -25,7 +25,7 @@ DeepLink 是一个安卓聚合搜索应用，允许用户通过一个搜索框�
     - `setEditMode()`: 切换编辑/普通模式。
     - `onBindViewHolder()`: 绑定分组数据及嵌套的图标列表。
 
-### 2.2 `com.example.aggregatesearch.deepseek/` (DeepSeek 内嵌模块)
+### 2.2 `com.yinhush.fasts.deepseek/` (DeepSeek 内嵌模块)
 - **`DeepSeekManager.kt`**: DeepSeek WebView 管理器。
     - `initialize()`: 延迟初始化 WebView（首次需要时创建）。
     - `toggleExpand()` / `updateExpandState()`: 折叠/展开与状态持久化。

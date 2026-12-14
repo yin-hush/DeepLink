@@ -32,7 +32,7 @@
         android:roundIcon="@drawable/search"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.AggregateSearch">
+        android:theme="@style/Theme.Fasts">
         <activity
             android:name=".MainActivity"
             android:exported="true"

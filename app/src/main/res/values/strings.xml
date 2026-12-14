@@ -1,6 +1,12 @@
 <resources>
-    <string name="app_name">DeepLink</string>
+    <string name="app_name">FASTS</string>
     <string name="search_hint">请输入搜索内容...</string>
+    <string name="mode_single">单点搜索</string>
+    <string name="mode_multi">多点搜索</string>
+    <string name="mode_hint_single">输入内容后，点击下方任意 App 图标直接跳转</string>
+    <string name="mode_hint_multi">勾选 App 后点搜索按钮，批量搜索</string>
+    <string name="tip_input_first">请先输入搜索内容</string>
+    <string name="tip_click_app_to_search">点击下方 App 图标直接搜索</string>
     <string name="search_button">搜索</string>
     <string name="add_url">添加链接</string>
     <string name="url_name">名称</string>

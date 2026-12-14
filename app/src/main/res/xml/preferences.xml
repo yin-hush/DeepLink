@@ -72,7 +72,7 @@
         android:title="界面与主题"
         app:iconSpaceReserved="true">
 
-        <com.example.aggregatesearch.preferences.ThemePreference
+        <com.yinhush.fasts.preferences.ThemePreference
             android:key="pref_app_theme"
             android:title="应用主题"
             android:summary="选择浅色、深色或跟随系统"
@@ -105,14 +105,14 @@
         android:title="壁纸设置"
         app:iconSpaceReserved="true">
 
-        <com.example.aggregatesearch.preferences.WallpaperPreference
+        <com.yinhush.fasts.preferences.WallpaperPreference
             android:key="pref_wallpaper_light"
             android:title="壁纸 (浅色主题)"
             android:summary="选择一张图片作为浅色主题壁纸"
             android:icon="@android:drawable/ic_menu_gallery"
             app:iconSpaceReserved="true" />
 
-        <com.example.aggregatesearch.preferences.WallpaperPreference
+        <com.yinhush.fasts.preferences.WallpaperPreference
             android:key="pref_wallpaper_dark"
             android:title="壁纸 (深色主题)"
             android:summary="选择一张图片作为深色主题壁纸"

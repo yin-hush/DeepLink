@@ -29,7 +29,13 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="• 在上方输入框输入内容，点击右边搜索按钮，即可在所有选中的平台或App中进行聚合搜索。"
+            android:text="• 单点搜索（默认）：输入内容后，单击下方任意 App 图标，直接跳转该 App 搜索。"
+            android:layout_marginTop="4dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="• 顶栏左侧的“单点搜索/多点搜索”按钮可切换模式；多点模式下，点击右边搜索按钮批量搜索所有选中的平台或 App。"
             android:layout_marginTop="4dp"/>
 
         <TextView
