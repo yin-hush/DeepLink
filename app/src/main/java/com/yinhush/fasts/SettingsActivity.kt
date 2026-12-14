@@ -4,6 +4,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.widget.ArrayAdapter
+import android.widget.ListView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -647,17 +650,24 @@ class SettingsActivity : AppCompatActivity() {
             allUrls: List<SearchUrl>,
             source: String = "GitHub"
         ) {
-            val checked = BooleanArray(labels.size)
+            // 使用自定义视图：固定高度的 ListView，避免 AlertDialog 在 wrap_content 下把列表压成 0 高度
+            val dialogView = layoutInflater.inflate(R.layout.dialog_preset_import, null)
+            dialogView.findViewById<TextView>(R.id.textPresetInfo).text =
+                "来源：$source，共 ${labels.size} 个 App（点击勾选，可多选）"
+            val listView = dialogView.findViewById<ListView>(R.id.listPresets)
+            listView.adapter = ArrayAdapter(
+                requireContext(),
+                android.R.layout.simple_list_item_multiple_choice,
+                labels
+            )
             AlertDialog.Builder(requireContext())
                 .setTitle("创建预设链接")
-                .setMessage("来源：$source，共 ${labels.size} 个 App（可多选）")
-                .setMultiChoiceItems(labels.toTypedArray(), checked) { _, which, isChecked ->
-                    checked[which] = isChecked
-                }
+                .setView(dialogView)
                 .setPositiveButton("导入") { _, _ ->
                     val selectedByGroup = mutableMapOf<Int, MutableList<SearchUrl>>()
+                    val positions = listView.checkedItemPositions
                     for (i in labels.indices) {
-                        if (checked[i]) {
+                        if (positions.get(i)) {
                             selectedByGroup.getOrPut(groupIndexes[i]) { mutableListOf() }.add(allUrls[i])
                         }
                     }
